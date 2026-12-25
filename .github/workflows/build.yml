@@ -16,6 +16,14 @@ jobs:
       - name: Aplicar patch sem AVX2
         working-directory: src
         run: git apply --verbose ../patches/larp-sem-avx2.patch
+      - name: Corrigir caminho do libopus
+        working-directory: src
+        run: |
+          $f = 'crates/larp-hle/build.rs'
+          $old = 'let root = root.canonicalize().unwrap_or(root);'
+          $s = Get-Content $f -Raw
+          if (-not $s.Contains($old)) { throw 'linha nao encontrada em build.rs' }
+          $s.Replace($old, '') | Set-Content $f -NoNewline
       - name: Compilar
         working-directory: src
         env:
