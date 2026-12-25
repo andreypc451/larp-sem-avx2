@@ -1,0 +1,28 @@
+name: larp sem AVX2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    steps:
+      - name: Manter finais de linha
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Baixar larp v0.8.1
+        run: git clone --depth 1 -b v0.8.1 https://github.com/larp-more-better/larp-more-better src
+      - name: Aplicar patch sem AVX2
+        working-directory: src
+        run: git apply --verbose ../patches/larp-sem-avx2.patch
+      - name: Compilar
+        working-directory: src
+        env:
+          RUSTFLAGS: "-C target-cpu=ivybridge -C target-feature=+crt-static"
+        run: cargo build --profile dist --locked --target x86_64-pc-windows-msvc -p larp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: larp-sem-avx2
+          path: src/target/x86_64-pc-windows-msvc/dist/larp.exe
+          if-no-files-found: error
